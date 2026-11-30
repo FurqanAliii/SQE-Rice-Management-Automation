@@ -99,6 +99,24 @@ The tests cover the rules that must never break: company data isolation, subscri
 expiry and read-only mode, role permissions, per-company invoice numbering, purchase GST
 maths, stock checks on every sale, customer and broker ledgers, and the language switch.
 
+## SQE pytest unit suite
+
+Install the test-runner dependencies and run the new, standalone pytest suite:
+
+```bash
+pip install -r requirements-test.txt
+pytest
+```
+
+The unit-test work is divided by application area:
+
+- **Member 1 — Accounts:** username, mobile, and GSTIN validation plus profile completeness.
+- **Member 2 — Billing and sales:** payment-provider configuration, sale tax totals,
+  broker commissions, earned profit, and payment status.
+
+The assignment suite lives in `tests/` and is run independently of the existing Django
+test suite.
+
 ---
 
 ## How the SaaS side works
