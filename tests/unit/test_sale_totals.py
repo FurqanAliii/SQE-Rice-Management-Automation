@@ -9,6 +9,7 @@ from core.services.sale_service import (
     compute_totals,
     earned_profit,
     payment_status,
+    suggested_tax_type,
 )
 
 
@@ -47,6 +48,45 @@ def test_no_tax_clears_item_rate_and_gst_amount():
     assert item.gst_percent == Decimal("0")
     assert totals["gst_amount"] == Decimal("0.00")
     assert totals["total_amount"] == Decimal("100.00")
+
+
+def test_empty_sale_has_zero_totals():
+    totals = compute_totals([], Sale.IGST)
+
+    assert totals["total_bags"] == 0
+    assert totals["total_quantity_kg"] == Decimal("0.00")
+    assert totals["taxable_amount"] == Decimal("0.00")
+    assert totals["gst_amount"] == Decimal("0.00")
+    assert totals["total_amount"] == Decimal("0.00")
+
+
+@pytest.mark.parametrize(
+    ("company_state", "customer_state", "expected"),
+    [
+        ("Bihar", "Bihar", Sale.CGST_SGST),
+        ("Bihar", "Punjab", Sale.IGST),
+        ("", "Punjab", Sale.CGST_SGST),
+    ],
+)
+def test_suggested_tax_type(company_state, customer_state, expected):
+    company = type("CompanyState", (), {"state": company_state})()
+    customer = type("CustomerState", (), {"state": customer_state})()
+
+    assert suggested_tax_type(company, customer) == expected
+
+
+@pytest.mark.parametrize(
+    ("amount", "expected_total", "expected_round_off"),
+    [
+        ("10.49", "10.00", "-0.49"),
+        ("10.50", "11.00", "0.50"),
+    ],
+)
+def test_no_tax_total_rounds_half_up(amount, expected_total, expected_round_off):
+    totals = compute_totals([sale_item(rate=amount, gst="5")], Sale.NO_TAX)
+
+    assert totals["total_amount"] == Decimal(expected_total)
+    assert totals["round_off"] == Decimal(expected_round_off)
 
 
 @pytest.mark.parametrize(
