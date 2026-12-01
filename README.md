@@ -99,28 +99,38 @@ The tests cover the rules that must never break: company data isolation, subscri
 expiry and read-only mode, role permissions, per-company invoice numbering, purchase GST
 maths, stock checks on every sale, customer and broker ledgers, and the language switch.
 
-## SQE pytest unit suite
+## SQE pytest and Selenium suite
 
-Install the test-runner dependencies and run the new, standalone pytest suite:
+Install the test dependencies and run the standalone assignment suite:
 
 ```bash
 pip install -r requirements-test.txt
-pytest
+python -m pytest
 ```
 
-The Selenium UI tests use headless Chrome and exercise successful/failed login and
-product search.
-Selenium Manager obtains a matching ChromeDriver when needed.
+Run just the database-backed pytest tests or the browser-driven Selenium tests:
 
-The unit-test work is divided by application area:
+```bash
+python -m pytest tests/unit
+python -m pytest -m ui
+```
 
-- **Member 1 — Accounts:** username, mobile, and GSTIN validation plus profile completeness.
-- **Member 2 — Sales and product search:** payment-provider configuration, sale tax totals,
-  broker commissions, earned profit, payment status, and product-search UI workflows.
+The Selenium tests use headless Chrome, explicit waits, and Page Object Model
+classes under `tests/pages/`. Selenium Manager resolves a matching ChromeDriver.
+The current suite collects **208 cases**: 187 non-browser unit/service and
+database-backed tests, plus 21 Selenium UI tests. This is a coverage target, not a
+claim that every possible business scenario is tested.
 
-The assignment suite lives in `tests/` and is run independently of the existing Django
-test suite. GitHub Actions runs it on pushes and pull requests targeting `main`, and
-supports manual runs from the Actions tab.
+The assignment work is divided between the two members:
+
+- **Member 1 — Furqan:** account validation, signup/OTP/login and profile rules; purchase
+  costing; invoice numbering and reporting date periods; login UI workflows.
+- **Member 2 — Yaeesh:** sales tax, stock allocation and settlement; customer ledger rules;
+  subscriptions and payment processing; product/customer/supplier and billing UI workflows.
+
+The suite lives in `tests/` and runs independently from the existing Django test suite.
+GitHub Actions runs it on pushes to any branch, pull requests targeting `main`, and
+manual dispatch from the Actions tab.
 
 ---
 

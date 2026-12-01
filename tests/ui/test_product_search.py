@@ -1,6 +1,7 @@
 import pytest
 
 from core.models import Product
+from tests.pages.dashboard_page import DashboardPage
 from tests.pages.login_page import LoginPage
 from tests.pages.product_list_page import ProductListPage
 
@@ -24,13 +25,16 @@ def test_search_filters_products_by_rice_name(browser, live_server, owner_accoun
     LoginPage(browser, live_server.url).load().login(
         owner_account.user.username, owner_account.password
     )
+    assert owner_account.company.company_name in DashboardPage(
+        browser, live_server.url
+    ).heading
     product_page = ProductListPage(browser, live_server.url).load()
     product_page.search("basmati")
 
     assert product_page.product_names == ["Basmati Classic"]
 
 
-def test_search_by_hsn_with_no_match_shows_no_products(browser, live_server, owner_account):
+def test_search_filters_products_by_hsn(browser, live_server, owner_account):
     Product.objects.create(
         company=owner_account.company,
         rice_name="Basmati Classic",
@@ -41,8 +45,10 @@ def test_search_by_hsn_with_no_match_shows_no_products(browser, live_server, own
     LoginPage(browser, live_server.url).load().login(
         owner_account.user.username, owner_account.password
     )
+    assert owner_account.company.company_name in DashboardPage(
+        browser, live_server.url
+    ).heading
     product_page = ProductListPage(browser, live_server.url).load()
-    product_page.search("not-a-product")
+    product_page.search("10063010")
 
-    assert product_page.product_names == []
-    assert "No products found." in browser.page_source
+    assert product_page.product_names == ["Basmati Classic"]

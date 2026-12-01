@@ -1,4 +1,5 @@
 from selenium.webdriver.common.by import By
+from selenium.webdriver.support import expected_conditions as EC
 
 from .base_page import BasePage
 
@@ -17,7 +18,10 @@ class ProductListPage(BasePage):
         search_input.clear()
         search_input.send_keys(query)
         self.visible(self.SEARCH_BUTTON).click()
+        self.wait.until(EC.staleness_of(search_input))
+        self.visible((By.CSS_SELECTOR, "table tbody"))
 
     @property
     def product_names(self):
+        self.visible((By.CSS_SELECTOR, "table tbody"))
         return [element.text for element in self.driver.find_elements(*self.PRODUCT_NAMES)]

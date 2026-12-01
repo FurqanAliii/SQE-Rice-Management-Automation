@@ -2,7 +2,7 @@ name: Tests
 
 on:
   push:
-    branches: [main]
+    branches: ["**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -51,4 +51,4 @@ jobs:
           pip install -r requirements.txt -r requirements-test.txt
 
       - name: Run pytest suite
-        run: pytest
+        run: python -m pytest -q
