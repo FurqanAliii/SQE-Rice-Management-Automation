@@ -108,14 +108,15 @@ pip install -r requirements-test.txt
 pytest
 ```
 
-The Selenium UI tests use headless Chrome and exercise successful and failed login.
+The Selenium UI tests use headless Chrome and exercise successful/failed login and
+product search.
 Selenium Manager obtains a matching ChromeDriver when needed.
 
 The unit-test work is divided by application area:
 
 - **Member 1 — Accounts:** username, mobile, and GSTIN validation plus profile completeness.
-- **Member 2 — Billing and sales:** payment-provider configuration, sale tax totals,
-  broker commissions, earned profit, and payment status.
+- **Member 2 — Sales and product search:** payment-provider configuration, sale tax totals,
+  broker commissions, earned profit, payment status, and product-search UI workflows.
 
 The assignment suite lives in `tests/` and is run independently of the existing Django
 test suite. GitHub Actions runs it on pushes and pull requests targeting `main`, and
