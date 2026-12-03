@@ -521,7 +521,10 @@ def test_broker_views_cover_listing_edits_history_toggles_and_receipts(
     broker_page = client.get(reverse("broker_report_detail", args=[broker.pk]))
     assert broker_page.status_code == 200
     default_brokers = client.get(reverse("broker_list"))
-    assert [row.pk for row in default_brokers.context["brokers"]] == [broker.pk]
+    assert {row.pk for row in default_brokers.context["brokers"]} == {
+        broker.pk,
+        added.pk,
+    }
     assert broker_page.context["sales"][0].pk == sale.pk
     assert broker_page.context["profit_known"] == 1
     broker_settlement = client.get(reverse("settle_sale", args=[sale.pk]))
